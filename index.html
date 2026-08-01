@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neethan's Vegas Bachelor Trip Itinerary</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['"Playfair Display"', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        bg: { base: '#0f0f0f', card: '#161616', cardAlt: '#1c1c1c' },
+                        gold: { DEFAULT: '#c9a84c', light: '#e8d48e', dark: '#b8943e' },
+                        txt: { primary: '#f5f5f5', secondary: '#e0e0e0', muted: '#b0b0b0', dim: '#808080' },
+                        badge: { blueBg: '#0e1826', blueText: '#7aaaf0' },
+                        pin: { bg: '#1a1400', text: '#d4a847' },
+                        secret: { bg: '#1a0808', text: '#e05555' },
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        :root {
+            --gold: #c9a84c;
+            --gold-light: #e8d48e;
+            --gold-dark: #b8943e;
+            --bg-base: #0f0f0f;
+            --bg-card: #161616;
+            --bg-card-alt: #1c1c1c;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg-base); color: #f5f5f5; font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+
+        /* Scrollbar hide utility */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Shimmer animation for title */
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        .shimmer-gold {
+            background: linear-gradient(90deg, #b8943e 0%, #e8d48e 25%, #c9a84c 50%, #e8d48e 75%, #b8943e 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 4s linear infinite;
+        }
+
+        /* Fade-in animation for day cards */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in-up { animation: fadeInUp 0.3s ease-out forwards; }
+
+        /* Tab active underline */
+        .tab-active { border-bottom: 2px solid var(--gold); color: var(--gold-light); }
+        .tab-inactive { border-bottom: 2px solid transparent; color: #808080; }
+        .tab-inactive:hover { color: #b0b0b0; }
+
+        /* Gold left border for event cards */
+        .event-card { border-left: 3px solid var(--gold); }
+
+        /* Optional card dashed border */
+        .optional-card { border: 1.5px dashed var(--gold); border-left: 3px solid var(--gold); }
+
+        /* Packing bullet */
+        .pack-bullet::before { content: '▸'; color: var(--gold); margin-right: 8px; font-size: 14px; }
+
+        /* Countdown badge glow */
+        .countdown-badge {
+            background: linear-gradient(135deg, rgba(201,168,76,0.15), rgba(201,168,76,0.05));
+            border: 1px solid rgba(201,168,76,0.3);
+        }
+
+        /* Sticky layers */
+        .sticky-header { position: sticky; top: 0; z-index: 40; }
+        .sticky-tabs { position: sticky; top: 0; z-index: 30; }
+    </style>
+</head>
+<body data-id="0" class="min-h-screen">
+    <app-icon data-id="1" hidden data-icon="dice-5" data-palette="Yellow"></app-icon>
+
+    <!-- ===== STICKY HEADER ===== -->
+    <header data-id="2" class="sticky-header bg-bg-base/95 backdrop-blur-xl border-b border-gold/10">
+        <div data-id="3" class="max-w-3xl mx-auto px-4 md:px-6 py-4 md:py-5">
+            <div data-id="4" class="flex flex-col items-center text-center gap-2">
+                <h1 data-id="5" class="font-display text-2xl md:text-3xl lg:text-4xl font-extrabold shimmer-gold leading-tight">
+                    🎰 Neethan's Bachelor Trip
+                </h1>
+                <p data-id="6" class="text-txt-muted text-sm md:text-base tracking-wide">Las Vegas · August 5–9, 2026</p>
+                <div data-id="7" class="flex flex-wrap items-center justify-center gap-3 mt-1">
+                    <span data-id="8" id="countdown-badge" class="countdown-badge text-gold-light text-xs md:text-sm font-semibold px-3 py-1 rounded-full"></span>
+                    <span data-id="9" class="text-txt-dim text-xs">Last updated: August 1, 2026 · 1:20 AM EDT</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== PACKING REMINDERS TOGGLE ===== -->
+    <div data-id="10" class="max-w-3xl mx-auto px-4 md:px-6 mt-3">
+        <button data-id="11" id="packing-toggle" class="w-full flex items-center justify-between bg-bg-card rounded-xl px-4 py-3 border border-gold/15 hover:border-gold/30 transition-colors cursor-pointer">
+            <span data-id="12" class="flex items-center gap-2 text-gold-light font-semibold text-sm">
+                <i data-id="13" data-lucide="luggage" class="w-4 h-4"></i>
+                Packing Reminders
+            </span>
+            <i data-id="14" data-lucide="chevron-down" id="packing-chevron" class="w-4 h-4 text-gold transition-transform duration-300"></i>
+        </button>
+        <div data-id="15" id="packing-content" class="hidden mt-2 bg-bg-card rounded-xl border border-gold/10 overflow-hidden">
+            <div data-id="16" class="max-h-[320px] overflow-y-auto hide-scrollbar px-4 py-4 space-y-1">
+                <!-- Regular items -->
+                <p data-id="17" class="pack-bullet text-txt-secondary text-sm">2-3 dress shirts at least (can be short or long sleeve). Bring one dress shirt that is black for the first dinner</p>
+                <p data-id="18" class="pack-bullet text-txt-secondary text-sm">2 dress pants at least (1 black pair for the first dinner)</p>
+                <p data-id="19" class="pack-bullet text-txt-secondary text-sm">Black Dress Shoes for first dinner</p>
+                <p data-id="20" class="pack-bullet text-txt-secondary text-sm">T-shirts / Tanks / Shorts (Casual and Athletic) — will be hot so bring breathable comfortable summer wear</p>
+                <p data-id="21" class="pack-bullet text-txt-secondary text-sm">Swim Trunks / Poolside Wear</p>
+                <p data-id="22" class="pack-bullet text-txt-secondary text-sm">Flip Flops / Slides</p>
+                <p data-id="23" class="pack-bullet text-txt-secondary text-sm">Phone charger / power bank</p>
+                <p data-id="24" class="pack-bullet text-txt-secondary text-sm">Sunscreen &amp; sunglasses</p>
+                <p data-id="25" class="pack-bullet text-txt-secondary text-sm">Hat</p>
+                <p data-id="26" class="pack-bullet text-txt-secondary text-sm">Comfortable shoes for activities</p>
+                <p data-id="27" class="pack-bullet text-txt-secondary text-sm">Socks / Underwear</p>
+                <p data-id="28" class="pack-bullet text-txt-secondary text-sm">Water bottle</p>
+                <p data-id="29" class="pack-bullet text-txt-secondary text-sm">Airport wear</p>
+                <p data-id="30" class="pack-bullet text-txt-secondary text-sm">Toiletries and Meds</p>
+                <!-- Divider -->
+                <div data-id="31" class="border-t border-gold/15 my-3"></div>
+                <p data-id="32" class="text-xs text-gold font-semibold uppercase tracking-widest mb-1">Critical Items</p>
+                <p data-id="33" class="pack-bullet text-gold-light text-sm font-bold">PASSPORT</p>
+                <p data-id="34" class="pack-bullet text-gold-light text-sm font-bold">2 FORMS OF ID</p>
+                <p data-id="35" class="pack-bullet text-gold-light text-sm font-bold">CREDIT / DEBIT for emergencies</p>
+                <p data-id="36" class="pack-bullet text-gold-light text-sm font-bold">USD CASH (100–200 for emergency or however much you are wanting to spend)</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== STICKY DAY TABS ===== -->
+    <nav data-id="37" class="sticky-tabs bg-bg-base/95 backdrop-blur-xl border-b border-gold/10 mt-3">
+        <div data-id="38" class="max-w-3xl mx-auto px-4 md:px-6">
+            <div data-id="39" class="flex overflow-x-auto hide-scrollbar gap-1 md:gap-2" id="tab-container">
+                <!-- Tabs rendered by JS -->
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== DAY CONTENT ===== -->
+    <main data-id="40" class="max-w-3xl mx-auto px-4 md:px-6 py-6 pb-12" id="day-content">
+        <!-- Rendered by JS -->
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer data-id="41" class="py-8 text-center border-t border-gold/5">
+        <p data-id="42" class="text-xs text-txt-dim">Made by Copilot</p>
+    </footer>
+
+    <script>
+        /* ==============================
+           ESCAPE HTML HELPER
+        ============================== */
+        function escapeHtml(str) {
+            var div = document.createElement('div');
+            div.appendChild(document.createTextNode(str));
+            return div.innerHTML;
+        }
+
+        /* ==============================
+           DATA
+        ============================== */
+        var DAYS = [
+            {
+                id: 'wed',
+                label: 'Wed Aug 5',
+                labelShort: 'Wed 5',
+                title: 'Arrival & Surprise',
+                emoji: '✈️',
+                pinNote: null,
+                events: [
+                    { time: '9:15 Takeoff', icon: '✈️', title: 'Flight to Vegas and Get to Hotel', desc: 'Get to YYZ by 6:15am (3 hours before) — Flight takes off at 9:15 AM and Arrives 11:20AM Vegas Time. Get a car to Aria and check in.' },
+                    { time: 'Late Afternoon', icon: '🛒', title: 'Target Run + Lunch', desc: 'Grab trip supplies at the store — snacks, drinks, essentials. Get Lunch in the Area. Maybe Nacho Daddy?' },
+                    { time: 'Evening', icon: '🎉', title: "Matthew's Surprise Arrival", desc: 'Keep this a SECRET! 🤫', secretNote: '🔒 Do NOT tell Neethan!' },
+                    { time: '8:00 PM', icon: '🍽️', title: 'Dinner at Zaytinya', desc: 'Cosmopolitan — upscale Mediterranean cuisine', dressBadge: 'FORMAL — Black-on-black dress pants and shirt', pinNote: 'Neethan wears black pants + maroon shirt' },
+                    { time: 'After Dinner', icon: '📷', title: 'Group Photo Session', desc: 'Capture the crew looking sharp. Rutvik to pick some photo spots.' },
+                    { time: 'Night', icon: '🍸', title: 'Barbershop Speakeasy', desc: 'Hidden cocktail bar at the Cosmopolitan' },
+                    { time: 'Late Night', icon: '🎰', title: 'Casino Gambling', desc: 'Hit the tables — let it ride!' }
+                ]
+            },
+            {
+                id: 'thu',
+                label: 'Thu Aug 6',
+                labelShort: 'Thu 6',
+                title: 'Full Send Thursday',
+                emoji: '🔥',
+                pinNote: '📌 NOTE: Wear our jerseys for this day',
+                events: [
+                    { time: '10:30 AM', icon: '🥂', title: 'Wicked Spoon', desc: 'Cosmopolitan — buffet brunch' },
+                    { time: '1:30 PM', icon: '🔐', title: 'Trapped Escape Room', desc: 'Split into 2 teams of 4' },
+                    { time: '3:20 PM', icon: '🏎️', title: 'F1 Racing Experience', desc: 'High-speed thrills on the track' },
+                    { time: 'Post Racing', icon: '🏨', title: 'Hotel Refresh', desc: 'Head back, shower up, get ready for the night' },
+                    { time: '8:00 PM', icon: '⛳', title: 'Top Golf', desc: 'Drinks, swings, and good times' },
+                    { time: 'Late Night Post Golf', icon: '🎰', title: 'Casino Gambling and Chill', desc: 'Keep the streak alive' }
+                ]
+            },
+            {
+                id: 'fri',
+                label: 'Fri Aug 7',
+                labelShort: 'Fri 7',
+                title: 'Chill & Thrill',
+                emoji: '🎵',
+                pinNote: '📌 Spencer to visit Wynn at some point to get on guest list for next day during this day',
+                events: [
+                    { time: 'Morning / Afternoon', icon: '☀️', title: 'Chill Day — Aria Pools', desc: 'Relax poolside, recover, recharge' },
+                    { time: 'Afternoon', icon: '🛍️', title: 'Shopping on the Strip', desc: 'Hit the shops — souvenirs, drip, whatever you need, get some food explore' },
+                    { time: 'Evening', icon: '🍗', title: 'Food to the Room', desc: "Raising Cane's and/or In-N-Out delivery, Whatever Neethan Craves" },
+                    { time: 'Night', icon: '🎮', title: 'Bachelor Party Games', desc: 'Games in the room to Pre' },
+                    { time: '10PM?', icon: '🎵', title: 'OMNIA Nightclub', desc: 'Featuring Steve Aoki', dressBadge: 'Club attire — Dress Code: Upscale nightlife attire is strongly encouraged. Sports attire, shorts, athleisure/casual loungewear, and swimwear are not permitted. Dress code guidelines are to be maintained at the venue\'s discretion.' },
+                    { time: 'After Club', icon: '🎰', title: 'Casino Gambling', desc: "Late night tables — you're already up" }
+                ]
+            },
+            {
+                id: 'sat',
+                label: 'Sat Aug 8',
+                labelShort: 'Sat 8',
+                title: 'Beach Club Day',
+                emoji: '🏖️',
+                pinNote: null,
+                events: [
+                    { time: 'Day', icon: '🏖️', title: 'Encore Beach Club', desc: 'Wynn — all-day dayclub vibes', dressBadge: 'Resort / Swimwear' },
+                    { time: 'Night', icon: '🌙', title: 'Wynn Nightclub', desc: 'Keep the party going at Wynn after dark', dressBadge: 'Upscale club attire', optional: true },
+                    { time: 'Late Night', icon: '🎰', title: 'Casino Gambling', desc: 'One more round on the tables. Everyone put money in a hat for Neethan to put on 1 color' }
+                ]
+            },
+            {
+                id: 'sun',
+                label: 'Sun Aug 9',
+                labelShort: 'Sun 9',
+                title: 'Last Roll',
+                emoji: '🎲',
+                pinNote: null,
+                events: [
+                    { time: 'Morning', icon: '🎰', title: 'Final Gambling Session', desc: 'Make it count — last chance to hit big' },
+                    { time: 'Flight is at 12:10 PM', icon: '✈️', title: 'Fly Home', desc: 'Arrive at LAS around 9:30 AM. Earliest land in Toronto by 7:25 PM' }
+                ]
+            }
+        ];
+
+        /* ==============================
+           COUNTDOWN CALCULATION
+        ============================== */
+        function calculateCountdown() {
+            var target = new Date('2026-08-05T00:00:00-04:00');
+            var now = new Date();
+            var diff = target.getTime() - now.getTime();
+            if (diff <= 0) return 'The trip is here! 🎉';
+            var days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+            return days + ' day' + (days !== 1 ? 's' : '') + ' until Vegas 🎲';
+        }
+
+        /* ==============================
+           RENDER FUNCTIONS
+        ============================== */
+        var activeDay = 0;
+
+        function renderTabs() {
+            var container = document.getElementById('tab-container');
+            var html = '';
+            for (var i = 0; i < DAYS.length; i++) {
+                var day = DAYS[i];
+                var isActive = i === activeDay;
+                var cls = isActive ? 'tab-active' : 'tab-inactive';
+                html += '<button data-day-idx="' + i + '" class="tab-btn flex-shrink-0 px-3 md:px-4 py-3 text-xs md:text-sm font-medium whitespace-nowrap transition-colors cursor-pointer ' + cls + '">';
+                html += '<span class="hidden md:inline">' + escapeHtml(day.label) + '</span>';
+                html += '<span class="md:hidden">' + escapeHtml(day.labelShort) + '</span>';
+                html += '</button>';
+            }
+            container.innerHTML = html;
+        }
+
+        function renderDay(index) {
+            var day = DAYS[index];
+            var content = document.getElementById('day-content');
+            var html = '';
+
+            // Day header
+            html += '<div class="fade-in-up mb-6">';
+            html += '<div class="flex items-center gap-3 mb-1">';
+            html += '<span class="text-2xl md:text-3xl">' + day.emoji + '</span>';
+            html += '<h2 class="font-display text-xl md:text-2xl font-bold text-gold-light">' + escapeHtml(day.title) + '</h2>';
+            html += '</div>';
+            html += '<p class="text-txt-dim text-sm ml-11 md:ml-12">' + escapeHtml(day.label) + ', 2026</p>';
+            html += '</div>';
+
+            // Day-level pin note
+            if (day.pinNote) {
+                html += '<div class="fade-in-up mb-5 rounded-xl px-4 py-3" style="background:#1a1400;border:1px solid rgba(212,168,71,0.2);">';
+                html += '<p class="text-sm font-semibold" style="color:#d4a847;">' + escapeHtml(day.pinNote) + '</p>';
+                html += '</div>';
+            }
+
+            // Events
+            for (var j = 0; j < day.events.length; j++) {
+                var ev = day.events[j];
+                var cardClass = ev.optional ? 'optional-card' : 'event-card';
+                var delay = (j * 0.05) + 0.05;
+
+                html += '<div class="fade-in-up mb-4 ' + cardClass + ' bg-bg-card rounded-xl p-4 md:p-5 relative" style="animation-delay:' + delay + 's;animation-fill-mode:both;">';
+
+                // Optional pill
+                if (ev.optional) {
+                    html += '<span class="absolute top-3 right-3 text-[10px] font-bold tracking-widest uppercase px-2 py-0.5 rounded-full border border-gold/40 text-gold">Optional</span>';
+                }
+
+                // Time badge
+                html += '<div class="flex items-center gap-2 mb-2">';
+                html += '<span class="text-lg md:text-xl">' + ev.icon + '</span>';
+                html += '<span class="text-xs md:text-sm font-semibold text-gold tracking-wide">' + escapeHtml(ev.time) + '</span>';
+                html += '</div>';
+
+                // Title
+                html += '<h3 class="text-base md:text-lg font-bold text-txt-primary mb-1 leading-snug">' + escapeHtml(ev.title) + '</h3>';
+
+                // Description
+                html += '<p class="text-sm text-txt-muted leading-relaxed">' + escapeHtml(ev.desc) + '</p>';
+
+                // Dress code badge
+                if (ev.dressBadge) {
+                    html += '<div class="mt-3 inline-flex items-start gap-2 rounded-lg px-3 py-2" style="background:#0e1826;">';
+                    html += '<i data-lucide="shirt" class="w-4 h-4 flex-shrink-0 mt-0.5" style="color:#7aaaf0;"></i>';
+                    html += '<span class="text-xs font-medium leading-relaxed" style="color:#7aaaf0;">' + escapeHtml(ev.dressBadge) + '</span>';
+                    html += '</div>';
+                }
+
+                // Pin note
+                if (ev.pinNote) {
+                    html += '<div class="mt-3 rounded-lg px-3 py-2" style="background:#1a1400;border:1px solid rgba(212,168,71,0.15);">';
+                    html += '<p class="text-xs font-medium" style="color:#d4a847;">📌 ' + escapeHtml(ev.pinNote) + '</p>';
+                    html += '</div>';
+                }
+
+                // Secret note
+                if (ev.secretNote) {
+                    html += '<div class="mt-3 rounded-lg px-3 py-2" style="background:#1a0808;border:1px solid rgba(224,85,85,0.2);">';
+                    html += '<p class="text-xs font-semibold" style="color:#e05555;">' + escapeHtml(ev.secretNote) + '</p>';
+                    html += '</div>';
+                }
+
+                html += '</div>';
+            }
+
+            content.innerHTML = html;
+
+            // Re-init lucide icons for dynamically added content
+            if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+                lucide.createIcons();
+            }
+        }
+
+        function switchDay(index) {
+            activeDay = index;
+            renderTabs();
+            renderDay(index);
+
+            // Rebind tab clicks
+            var btns = document.querySelectorAll('.tab-btn');
+            btns.forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    var idx = parseInt(this.getAttribute('data-day-idx'), 10);
+                    switchDay(idx);
+                });
+            });
+        }
+
+        /* ==============================
+           INIT (FULLY SYNCHRONOUS)
+        ============================== */
+        function initApp() {
+            // Countdown
+            var badge = document.getElementById('countdown-badge');
+            if (badge) {
+                badge.textContent = calculateCountdown();
+            }
+
+            // Packing toggle
+            var packToggle = document.getElementById('packing-toggle');
+            var packContent = document.getElementById('packing-content');
+            var packChevron = document.getElementById('packing-chevron');
+            if (packToggle && packContent && packChevron) {
+                packToggle.addEventListener('click', function() {
+                    var isHidden = packContent.classList.contains('hidden');
+                    if (isHidden) {
+                        packContent.classList.remove('hidden');
+                        packChevron.style.transform = 'rotate(180deg)';
+                    } else {
+                        packContent.classList.add('hidden');
+                        packChevron.style.transform = 'rotate(0deg)';
+                    }
+                });
+            }
+
+            // Render initial day
+            switchDay(0);
+        }
+
+        /* ==============================
+           LUCIDE INIT + APP START
+        ============================== */
+        if (typeof lucide !== 'undefined' && typeof lucide.createIcons === 'function') {
+            lucide.createIcons();
+        }
+        initApp();
+    </script>
+</body>
+</html>
